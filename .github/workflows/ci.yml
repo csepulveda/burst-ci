@@ -1,0 +1,68 @@
+name: ci
+
+# Seguridad: este repo es público y dos de los runners son PCs de mi casa.
+# Solo corre en push a main (protegido por ruleset) o a mano. NUNCA en pull_request:
+# el código de un PR de un fork no debe llegar a un runner propio.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-main
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {id: gh-x64,     name: "GitHub x64",        runner: ubuntu-24.04}
+          - {id: gh-arm64,   name: "GitHub arm64",      runner: ubuntu-24.04-arm}
+          - {id: mac-arm64,  name: "Mac M1 arm64",      runner: burst-arm64}
+          - {id: ryzen-x86,  name: "Ryzen x86 (WoL)",   runner: burst-amd64}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Dependencias (runners de GitHub)
+        if: startsWith(matrix.runner, 'ubuntu-')
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm
+
+      - name: Compilar y probar FFmpeg
+        run: ci/build.sh "${{ matrix.id }}" "${{ matrix.name }}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-${{ matrix.id }}
+          path: results/
+
+  summary:
+    name: Comparación
+    needs: build
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: result-*
+          merge-multiple: true
+          path: results
+      - name: Tabla comparativa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/summary.py
