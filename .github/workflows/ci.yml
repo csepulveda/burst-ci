@@ -6,6 +6,7 @@ name: ci
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']   # cambios solo de docs no encienden un PC
   workflow_dispatch:
 
 permissions:

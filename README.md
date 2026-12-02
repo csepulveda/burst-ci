@@ -43,6 +43,8 @@ merge a main ──▶ GitHub encola el job "burst-amd64"
 - [Cluster Autoscaler](https://github.com/kubernetes/autoscaler) con `--cloud-provider=externalgrpc`.
 - [oldsj/cluster-autoscaler-wol-provider](https://github.com/oldsj/cluster-autoscaler-wol-provider): enciende con Wake-on-LAN y apaga por SSH.
 
+**Cómo armarlo paso a paso** (cluster, nodos x86, provider Wake-on-LAN, autoscaler y registro de los runners): [docs/SETUP.md](docs/SETUP.md).
+
 ## Seguridad
 
 El repo es público y dos runners están en mi casa:
