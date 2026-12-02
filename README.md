@@ -60,3 +60,5 @@ Si haces fork y quieres usar tus propios runners, cambia `burst-arm64` y `burst-
 ci/build.sh local "Mi máquina"    # Linux con gcc, make y nasm (en x86)
 cat results/local.json
 ```
+
+
